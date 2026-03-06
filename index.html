@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Account Scoring — Phase 2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;background:#F1F5F9;color:#1E293B}
+.header{background:linear-gradient(135deg,#0F172A,#1E3A5F);padding:20px 24px;color:#fff}
+.header-inner{max-width:1000px;margin:0 auto}
+.header h1{font-size:22px;font-weight:700}
+.header p{font-size:13px;color:#93C5FD;margin-top:4px}
+.header .stats{display:flex;gap:20px;margin-top:10px;font-size:11px;color:#94A3B8;flex-wrap:wrap}
+.container{max-width:1000px;margin:0 auto;padding:16px}
+.tabs{display:flex;margin-bottom:16px}
+.tab{padding:10px 28px;border:none;cursor:pointer;font-weight:600;font-size:13px;transition:all .2s}
+.tab.active{background:#2563EB;color:#fff}
+.tab:not(.active){background:#E2E8F0;color:#475569}
+.tab:first-child{border-radius:8px 0 0 8px}
+.tab:last-child{border-radius:0 8px 8px 0}
+.card{background:#fff;border-radius:12px;padding:20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-bottom:16px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+@media(max-width:700px){.form-grid{grid-template-columns:1fr 1fr}}
+.form-group label{display:block;font-size:11px;color:#64748B;font-weight:600;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input,.form-group select{width:100%;padding:9px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:13px}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.1)}
+.btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:700;cursor:pointer;margin-top:16px}
+.btn-primary{background:#2563EB;color:#fff}
+.btn-primary:hover{background:#1D4ED8}
+.btn-green{background:#059669;color:#fff}
+.btn-green:hover{background:#047857}
+.result-grid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:12px;margin:20px 0 16px}
+@media(max-width:700px){.result-grid{grid-template-columns:1fr 1fr}}
+.result-box{border-radius:10px;padding:14px;text-align:center}
+.result-box .label{font-size:10px;color:#64748B;text-transform:uppercase;letter-spacing:.5px}
+.result-box .value{font-size:28px;font-weight:800;margin-top:4px}
+.result-box .sub{font-size:10px;color:#94A3B8;margin-top:2px}
+.feature-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px}
+.feature-bar .bar-header{display:flex;justify-content:space-between;font-size:11px;color:#475569}
+.feature-bar .bar-track{height:6px;background:#E2E8F0;border-radius:3px;margin-top:2px;margin-bottom:4px}
+.feature-bar .bar-fill{height:6px;border-radius:3px;transition:width .4s}
+.summary-boxes{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.summary-box{flex:1;min-width:70px;border-radius:8px;padding:10px;text-align:center}
+.summary-box .num{font-size:20px;font-weight:800}
+.summary-box .lbl{font-size:10px;color:#94A3B8}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead{background:#1E3A5F;color:#fff;position:sticky;top:0;z-index:1}
+th{padding:8px 6px;text-align:left;font-weight:600;font-size:11px}
+td{padding:7px 6px;border-bottom:1px solid #F1F5F9}
+tr:nth-child(even){background:#F8FAFC}
+tr:hover{background:#EFF6FF}
+.grade-badge{display:inline-block;width:26px;height:26px;line-height:26px;text-align:center;border-radius:6px;font-size:12px;font-weight:800}
+.grade-A{background:#DCFCE7;color:#059669}
+.grade-B{background:#DBEAFE;color:#2563EB}
+.grade-C{background:#FEF3C7;color:#D97706}
+.grade-D{background:#FEE2E2;color:#DC2626}
+.tier-badge{padding:2px 10px;border-radius:4px;font-size:10px;font-weight:700}
+.tier-HIGH{background:#DCFCE7;color:#059669}
+.tier-MEDIUM{background:#DBEAFE;color:#2563EB}
+.tier-REVIEW{background:#F1F5F9;color:#64748B}
+.table-wrap{max-height:500px;overflow:auto;border-radius:8px;border:1px solid #E2E8F0}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;align-items:center}
+.legend-item{display:flex;align-items:center;gap:4px}
+.icp-bar{background:#fff;border-radius:12px;padding:14px 20px;box-shadow:0 1px 3px rgba(0,0,0,.08);margin-top:16px}
+.icp-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.icp-tag{padding:4px 10px;background:#EFF6FF;color:#2563EB;border-radius:20px;font-size:11px;font-weight:600}
+.note{font-size:10px;color:#94A3B8;margin-top:8px}
+.upload-zone{width:100%;padding:24px;border:2px dashed #CBD5E1;border-radius:8px;text-align:center;cursor:pointer;margin-bottom:16px;font-size:14px;color:#64748B;transition:all .2s}
+.upload-zone:hover{border-color:#2563EB;background:#F8FAFC}
+.hidden{display:none}
+.detected{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:11px;color:#065F46}
+.detected b{color:#059669}
+.filter-row{display:flex;gap:12px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.filter-row select{padding:6px 10px;border:1px solid #CBD5E1;border-radius:6px;font-size:12px}
+.filter-row label{font-size:11px;color:#64748B;font-weight:600}
+.count-badge{font-size:12px;color:#64748B;margin-left:8px}
+</style>
+</head>
+<body>
+
+<div class="header"><div class="header-inner">
+<h1>Account Scoring — Phase 2 Model</h1>
+<p>XGBoost ML Model | A/B/C/D Grades + HIGH/MEDIUM/REVIEW Priority</p>
+<div class="stats"><span>AUC: 0.855</span><span>HIGH Tier: 13.16% opp rate</span><span>Grade: A≥75 B≥50 C≥30 D&lt;30</span><span>6.3x more opps vs old system</span></div>
+</div></div>
+
+<div class="container">
+<div class="tabs">
+<button class="tab active" onclick="switchTab('single')">🔍 Score Single Account</button>
+<button class="tab" onclick="switchTab('csv')">📊 Bulk CSV Upload</button>
+</div>
+
+<!-- SINGLE TAB -->
+<div id="tab-single">
+<div class="card">
+<div class="form-grid">
+<div class="form-group"><label>Company Name</label><input type="text" id="f-name" placeholder="e.g. Acme Corp"></div>
+<div class="form-group"><label>Revenue ($M)</label><input type="number" id="f-revenue" placeholder="e.g. 5.0" step="0.1"></div>
+<div class="form-group"><label>Employees</label><input type="number" id="f-employees" placeholder="e.g. 50"></div>
+<div class="form-group"><label>Growth Rate (%)</label><input type="number" id="f-growth" placeholder="e.g. 12.5" step="0.1"></div>
+<div class="form-group"><label>Total Funding ($)</label><input type="number" id="f-funding" placeholder="e.g. 5000000"></div>
+<div class="form-group"><label>Founded Year</label><input type="number" id="f-year" placeholder="e.g. 2015"></div>
+<div class="form-group"><label>Ownership</label><select id="f-ownership"><option value="">Unknown</option><option>Investor Backed</option><option>Bootstrapped</option><option>Private Equity</option><option>Private Equity Platform</option><option>Private Equity Add-On</option><option>Private Subsidiary</option><option>Public</option><option>Public Subsidiary</option></select></div>
+<div class="form-group"><label>Business Model</label><select id="f-bizmodel"><option value="">Unknown</option><option>Software</option><option>Software Enabled</option><option>Services</option><option>Manufacturer</option><option>Marketplace</option><option>Retailer</option><option>Distributor</option><option>Content & Publishing</option><option>Hospitals & Medical Centers</option><option>Staffing & Recruiting</option></select></div>
+</div>
+<button class="btn btn-primary" onclick="scoreSingle()">🎯 Score This Account</button>
+</div>
+<div id="single-result" class="hidden"><div class="result-grid" id="result-boxes"></div>
+<div class="card"><div style="font-size:13px;font-weight:700;margin-bottom:10px">Feature Breakdown (6 core features)</div><div style="font-size:10px;color:#94A3B8;margin-bottom:10px">0-100 scale | Green ≥80 | Blue ≥50 | Orange ≥30 | Red &lt;30</div><div class="feature-grid" id="feature-bars"></div></div></div>
+</div>
+
+<!-- CSV TAB -->
+<div id="tab-csv" class="hidden">
+<div class="card">
+<div style="font-size:13px;color:#475569;margin-bottom:6px"><strong>Upload your Salesforce Accounts CSV directly</strong> — column names are auto-detected.</div>
+<div style="font-size:11px;color:#94A3B8;margin-bottom:14px">Supports raw SF exports (Grata_Revenue_Estimates__c, Employee_Growth_Annual__c, etc.) OR clean CSVs (Revenue_M, Employees, Growth, etc.)</div>
+<div class="upload-zone" onclick="document.getElementById('csv-input').click()">
+📁 Click to upload Accounts CSV<br><span style="font-size:11px">Auto-detects Salesforce column names — no renaming needed</span>
+<input type="file" id="csv-input" accept=".csv" style="display:none" onchange="handleCSV(event)">
+</div>
+<div id="csv-status" style="font-size:12px;color:#64748B"></div>
+<div id="detected-cols" class="hidden"></div>
+</div>
+
+<div id="csv-results" class="hidden">
+<div class="summary-boxes" id="summary-boxes"></div>
+<div class="card" style="padding:12px 16px">
+<div class="filter-row">
+<label>Filter:</label>
+<select id="filter-grade" onchange="applyFilter()"><option value="all">All Grades</option><option value="A">Grade A</option><option value="B">Grade B</option><option value="C">Grade C</option><option value="D">Grade D</option></select>
+<select id="filter-tier" onchange="applyFilter()"><option value="all">All Priorities</option><option value="HIGH">HIGH</option><option value="MEDIUM">MEDIUM</option><option value="REVIEW">REVIEW</option></select>
+<select id="filter-type" onchange="applyFilter()"><option value="all">All Types</option></select>
+<span id="filter-count" class="count-badge"></span>
+</div>
+<div class="legend">
+<span style="font-weight:600;color:#475569">Grades:</span>
+<span class="legend-item"><span class="grade-badge grade-A" style="width:20px;height:20px;line-height:20px;font-size:10px">A</span>≥75</span>
+<span class="legend-item"><span class="grade-badge grade-B" style="width:20px;height:20px;line-height:20px;font-size:10px">B</span>≥50</span>
+<span class="legend-item"><span class="grade-badge grade-C" style="width:20px;height:20px;line-height:20px;font-size:10px">C</span>≥30</span>
+<span class="legend-item"><span class="grade-badge grade-D" style="width:20px;height:20px;line-height:20px;font-size:10px">D</span>&lt;30</span>
+<span style="color:#CBD5E1">|</span>
+<span class="legend-item"><span class="tier-badge tier-HIGH">HIGH</span>Work first</span>
+<span class="legend-item"><span class="tier-badge tier-MEDIUM">MEDIUM</span>Work next</span>
+<span class="legend-item"><span class="tier-badge tier-REVIEW">REVIEW</span>Judgment</span>
+</div>
+</div>
+<button class="btn btn-green" onclick="downloadResults()" style="margin-top:8px;margin-bottom:12px">📥 Download All Scored Results (CSV)</button>
+<div class="table-wrap" id="results-table"></div>
+</div>
+</div>
+
+<div class="icp-bar"><h3>🏆 Ideal Account Profile (from data)</h3>
+<div class="icp-tags"><span class="icp-tag">Software model</span><span class="icp-tag">Investor Backed</span><span class="icp-tag">11-100 employees</span><span class="icp-tag">$3M-$25M revenue</span><span class="icp-tag">5-20% growth</span><span class="icp-tag">Founded 2009-2020</span><span class="icp-tag">Americas / Europe</span></div>
+<div class="note">Scoring uses 6 core features weighted by XGBoost feature importance. Noise features (Visitors, FundingRecency, IndustryMatch, ICPsim) excluded.</div>
+</div>
+</div>
+
+<script>
+// ============================================================
+// SCORING FUNCTIONS
+// ============================================================
+function revS(v){v=parseFloat(v);if(!v||isNaN(v)||v<=0)return null;if(v<=1)return 20;if(v<=3)return 60;if(v<=10)return 100;if(v<=25)return 90;if(v<=50)return 65;return 15}
+function empS(v){v=parseFloat(v);if(!v||isNaN(v)||v<=0)return null;if(v<=5)return 15;if(v<=10)return 30;if(v<=25)return 80;if(v<=50)return 85;if(v<=100)return 100;if(v<=250)return 65;if(v<=500)return 40;return 15}
+function groS(v){if(v===null||v===undefined||v==='')return null;v=parseFloat(v);if(isNaN(v))return null;if(v<-10)return 40;if(v<0)return 25;if(v<5)return 80;if(v<20)return 100;if(v<40)return 90;if(v<80)return 85;return 55}
+function funS(v){v=parseFloat(v);if(!v||isNaN(v)||v<=0)return null;if(v<=1e6)return 30;if(v<=3e6)return 25;if(v<=5e6)return 35;if(v<=1e7)return 50;if(v<=2e7)return 45;if(v<=5e7)return 40;return 25}
+function ageS(v){v=parseFloat(v);if(!v||isNaN(v)||v<1900)return null;if(v<2000)return 30;if(v<=2008)return 60;if(v<=2013)return 75;if(v<=2017)return 100;if(v<=2020)return 90;return 50}
+function ownS(t){if(!t||t.trim()==='')return null;t=t.toLowerCase();if(/investor backed/i.test(t))return 100;if(/investor|vc|venture|angel/i.test(t))return 100;if(/private equity/i.test(t)&&!/platform|add-on|addon/i.test(t))return 45;if(/bootstrapped|independent/i.test(t))return 40;if(/subsidiary/i.test(t)&&!/public/i.test(t))return 40;if(/platform|add-on|addon/i.test(t))return 35;if(/public/i.test(t))return 25;return null}
+function bizS(t){if(!t||t.trim()==='')return null;t=t.toLowerCase();if(/staffing|recruiting/.test(t))return 20;if(/distributor|producer/.test(t))return 20;if(/manufacturer|manufacturing/.test(t))return 20;if(/retail/.test(t))return 25;if(/service/.test(t)&&!/software/.test(t))return 25;if(/hospital|medical/.test(t))return 80;if(/content|publishing/.test(t))return 90;if(/software enabled|software-enabled/.test(t))return 55;if(/software/.test(t))return 100;return null}
+
+// ONLY the 6 features that matter (from XGBoost importance)
+// Noise features removed: VisitorsScore, FundingRecencyScore, IndustryMatch, ICPsim, AgeScore
+var FEATURES = {
+  BusinessModelScore: {weight: 0.188, fn: function(d){return bizS(d.businessModel)}},
+  OwnershipScore:     {weight: 0.181, fn: function(d){return ownS(d.ownership)}},
+  EmployeeCountScore: {weight: 0.173, fn: function(d){return empS(d.employees)}},
+  FundingStrength:    {weight: 0.117, fn: function(d){return funS(d.funding)}},
+  GrowthScore:        {weight: 0.102, fn: function(d){return groS(d.growth)}},
+  RevenueScore:       {weight: 0.095, fn: function(d){return revS(d.revenue)}}
+};
+
+function calc(d){
+  var features = {};
+  var ws = 0, tw = 0;
+  var available = 0, total = 0;
+  
+  for (var k in FEATURES) {
+    var val = FEATURES[k].fn(d);
+    features[k] = val;
+    total++;
+    if (val !== null) {
+      ws += val * FEATURES[k].weight;
+      tw += FEATURES[k].weight;
+      available++;
+    }
+  }
+  
+  // If no features available, score is 0
+  var s;
+  if (tw === 0) {
+    s = 0;
+  } else {
+    s = Math.min(100, Math.max(0, ws / tw));
+  }
+  
+  // Confidence penalty: if less than 3 features available, reduce score
+  var confidence = available / total;
+  if (available < 3) {
+    s = s * 0.6; // Heavy penalty for very incomplete data
+  } else if (available < 5) {
+    s = s * 0.85; // Mild penalty
+  }
+  
+  var g, gc;
+  if (s >= 75) { g = 'A'; gc = '#059669'; }
+  else if (s >= 50) { g = 'B'; gc = '#2563EB'; }
+  else if (s >= 30) { g = 'C'; gc = '#D97706'; }
+  else { g = 'D'; gc = '#DC2626'; }
+  
+  var t, tc;
+  if (s >= 75) { t = 'HIGH'; tc = '#059669'; }
+  else if (s >= 55) { t = 'MEDIUM'; tc = '#2563EB'; }
+  else { t = 'REVIEW'; tc = '#64748B'; }
+  
+  return {features: features, score: s, grade: g, gradeColor: gc, tier: t, tierColor: tc, confidence: confidence, fieldsUsed: available};
+}
+
+// ============================================================
+// SALESFORCE COLUMN AUTO-DETECTION
+// ============================================================
+var SF_MAP = {
+  name: ['Name','name','Company','company','Account','account'],
+  revenue: ['Revenue_M','revenue_m','Grata_Revenue_Estimates__c','grata_revenue_estimates__c',
+            'Zoominfo_Revenue_Estimates__c','zoominfo_revenue_estimates__c',
+            'Apollo_Revenue_Estimates__c','Revenue','revenue','AnnualRevenue'],
+  employees: ['Employees','employees','NumberOfEmployees','numberofemployees',
+              'Grata_Employee_Estimates__c','grata_employee_estimates__c',
+              'Zoominfo_Employee_Estimates__c','Specter_Employee_Count__c',
+              'Ocean_Employee_Estimates__c'],
+  growth: ['Growth','growth','Employee_Growth_Annual__c','employee_growth_annual__c','GrowthRate'],
+  funding: ['Funding','funding','Funding_Estimate__c','funding_estimate__c',
+            'Specter_Total_Funding_Amount__c','Total_Funding_Amount__c','TotalFunding'],
+  foundedYear: ['FoundedYear','foundedyear','Founded_Year__c','founded_year__c',
+                'Ocean_Founded_Year__c','Specter_Founded_Year__c','Founded_Year'],
+  ownership: ['Ownership','ownership','Grata_Ownership__c','grata_ownership__c','OwnershipType'],
+  businessModel: ['BusinessModel','businessmodel','Grata_Business_Model__c','grata_business_model__c',
+                  'Zoominfo_Business_Model__c','Business_Model'],
+  type: ['Type','type'],
+  region: ['Grata_HQ_Macro_Region__c','Region','region'],
+  id: ['Id','id','AccountId']
+};
+
+function findCol(headers, field) {
+  var candidates = SF_MAP[field] || [];
+  for (var i = 0; i < candidates.length; i++)
+    for (var j = 0; j < headers.length; j++)
+      if (headers[j].trim() === candidates[i]) return j;
+  return -1;
+}
+
+function detectRevScale(values) {
+  var nums = values.filter(function(v){return v&&!isNaN(parseFloat(v))&&parseFloat(v)>0}).map(parseFloat);
+  if (nums.length === 0) return 1;
+  var sorted = nums.sort(function(a,b){return a-b});
+  var median = sorted[Math.floor(sorted.length/2)];
+  return median > 1000 ? 1000000 : 1;
+}
+
+// ============================================================
+// UI
+// ============================================================
+function switchTab(n){
+  document.getElementById('tab-single').classList.toggle('hidden',n!=='single');
+  document.getElementById('tab-csv').classList.toggle('hidden',n!=='csv');
+  document.querySelectorAll('.tab').forEach(function(t,i){t.classList.toggle('active',(i===0&&n==='single')||(i===1&&n==='csv'))});
+}
+
+function scoreSingle(){
+  var d={revenue:document.getElementById('f-revenue').value,employees:document.getElementById('f-employees').value,growth:document.getElementById('f-growth').value,funding:document.getElementById('f-funding').value,foundedYear:document.getElementById('f-year').value,ownership:document.getElementById('f-ownership').value,businessModel:document.getElementById('f-bizmodel').value};
+  var nm=document.getElementById('f-name').value||'Unnamed',r=calc(d);
+  var gs={'A':'≥75 | Best fit','B':'50-74 | Good fit','C':'30-49 | Weak fit','D':'<30 | Poor fit'};
+  var ts={'HIGH':'Work first','MEDIUM':'Work next','REVIEW':'Use judgment'};
+  document.getElementById('result-boxes').innerHTML=
+    '<div class="result-box" style="background:'+r.gradeColor+'12;border:2px solid '+r.gradeColor+'"><div class="label">Grade</div><div class="value" style="color:'+r.gradeColor+'">'+r.grade+'</div><div class="sub">'+gs[r.grade]+'</div></div>'+
+    '<div class="result-box" style="background:'+r.tierColor+'12;border:2px solid '+r.tierColor+'"><div class="label">Priority</div><div class="value" style="color:'+r.tierColor+';font-size:20px">'+r.tier+'</div><div class="sub">'+ts[r.tier]+'</div></div>'+
+    '<div class="result-box" style="background:#F1F5F9"><div class="label">Score</div><div class="value">'+r.score.toFixed(1)+'</div><div class="sub">out of 100</div></div>'+
+    '<div class="result-box" style="background:#F1F5F9"><div class="label">Data Quality</div><div class="value" style="font-size:18px">'+r.fieldsUsed+'/6</div><div class="sub">fields available</div></div>';
+  var so=Object.entries(r.features).sort(function(a,b){return(b[1]||0)-(a[1]||0)}),h='';
+  so.forEach(function(f){
+    var v=f[1]; var missing=v===null;
+    v=missing?0:v;
+    var c=missing?'#CBD5E1':v>=80?'#059669':v>=50?'#2563EB':v>=30?'#D97706':'#DC2626';
+    var l=f[0].replace('Score','').replace('Strength','').replace('Count','');
+    var label=missing?'N/A (no data)':v.toFixed(0);
+    h+='<div class="feature-bar"><div class="bar-header"><span>'+l+(missing?' ⚠️':'')+'</span><span style="font-weight:600;color:'+c+'">'+label+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+Math.min(100,v)+'%;background:'+c+'"></div></div></div>'});
+  document.getElementById('feature-bars').innerHTML=h;
+  document.getElementById('single-result').classList.remove('hidden');
+  document.getElementById('single-result').scrollIntoView({behavior:'smooth'});
+}
+
+// ============================================================
+// CSV
+// ============================================================
+var csvD=[],csvDAll=[];
+
+function parseL(l){var c=[],cur='',q=false;for(var i=0;i<l.length;i++){var ch=l[i];if(ch==='"')q=!q;else if(ch===','&&!q){c.push(cur.trim());cur=''}else cur+=ch}c.push(cur.trim());return c}
+
+function handleCSV(e){
+  var file=e.target.files[0];if(!file)return;
+  document.getElementById('csv-status').innerHTML='⏳ Loading '+file.name+'...';
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var lines=ev.target.result.split('\n').filter(function(l){return l.trim().length>0});
+    if(lines.length<2){document.getElementById('csv-status').textContent='Error: no data';return}
+    var headers=parseL(lines[0]);
+    var ix={};var detected=[];
+    ['name','revenue','employees','growth','funding','foundedYear','ownership','businessModel','type','region','id'].forEach(function(f){
+      ix[f]=findCol(headers,f);
+      if(ix[f]>=0)detected.push('<b>'+f+'</b>→'+headers[ix[f]]);
+    });
+    document.getElementById('detected-cols').innerHTML='<div class="detected">✅ Detected '+detected.length+' columns: '+detected.join(' | ')+'</div>';
+    document.getElementById('detected-cols').classList.remove('hidden');
+
+    // Revenue scale detection
+    var revSamples=[];
+    for(var s=1;s<Math.min(200,lines.length);s++){var sc=parseL(lines[s]);if(ix.revenue>=0&&sc[ix.revenue])revSamples.push(sc[ix.revenue])}
+    var revScale=detectRevScale(revSamples);
+
+    csvDAll=[];
+    for(var i=1;i<lines.length;i++){
+      var c=parseL(lines[i]);if(c.length<3)continue;
+      var rev=ix.revenue>=0?(c[ix.revenue]||''):'';
+      if(rev&&revScale>1){var rv=parseFloat(rev);if(!isNaN(rv)&&rv>0)rev=String(rv/revScale)}
+      var d={revenue:rev,employees:ix.employees>=0?(c[ix.employees]||''):'',growth:ix.growth>=0?(c[ix.growth]||''):'',funding:ix.funding>=0?(c[ix.funding]||''):'',foundedYear:ix.foundedYear>=0?(c[ix.foundedYear]||''):'',ownership:ix.ownership>=0?(c[ix.ownership]||''):'',businessModel:ix.businessModel>=0?(c[ix.businessModel]||''):''};
+      var scored=calc(d);
+      scored.name=ix.name>=0?(c[ix.name]||'Row '+i):'Row '+i;
+      scored.type=ix.type>=0?(c[ix.type]||''):'';
+      scored.region=ix.region>=0?(c[ix.region]||''):'';
+      scored.id=ix.id>=0?(c[ix.id]||''):'';
+      csvDAll.push(scored);
+    }
+    csvDAll.sort(function(a,b){return b.score-a.score});
+    csvD=csvDAll.slice();
+    document.getElementById('csv-status').innerHTML='✅ Scored <b>'+csvDAll.length.toLocaleString()+'</b> accounts'+(revScale>1?' (revenue auto-scaled ÷1M)':'');
+    renderCSV();
+  };reader.readAsText(file);
+}
+
+function applyFilter(){
+  var fg=document.getElementById('filter-grade').value;
+  var ft=document.getElementById('filter-tier').value;
+  var fy=document.getElementById('filter-type').value;
+  csvD=csvDAll.filter(function(r){
+    if(fg!=='all'&&r.grade!==fg)return false;
+    if(ft!=='all'&&r.tier!==ft)return false;
+    if(fy!=='all'&&r.type!==fy)return false;
+    return true;
+  });
+  document.getElementById('filter-count').textContent='Showing '+csvD.length.toLocaleString()+' of '+csvDAll.length.toLocaleString();
+  renderTable();
+}
+
+function renderCSV(){
+  var ct={total:csvDAll.length,A:0,B:0,C:0,D:0,HIGH:0,MEDIUM:0,REVIEW:0};
+  csvDAll.forEach(function(r){ct[r.grade]++;ct[r.tier]++});
+  document.getElementById('summary-boxes').innerHTML=
+    '<div class="summary-box" style="background:#F1F5F9"><div class="num">'+ct.total.toLocaleString()+'</div><div class="lbl">Total</div></div>'+
+    '<div class="summary-box" style="background:#DCFCE7"><div class="num" style="color:#059669">'+ct.A.toLocaleString()+'</div><div class="lbl">Grade A</div></div>'+
+    '<div class="summary-box" style="background:#DBEAFE"><div class="num" style="color:#2563EB">'+ct.B.toLocaleString()+'</div><div class="lbl">Grade B</div></div>'+
+    '<div class="summary-box" style="background:#FEF3C7"><div class="num" style="color:#D97706">'+ct.C.toLocaleString()+'</div><div class="lbl">Grade C</div></div>'+
+    '<div class="summary-box" style="background:#FEE2E2"><div class="num" style="color:#DC2626">'+ct.D.toLocaleString()+'</div><div class="lbl">Grade D</div></div>'+
+    '<div class="summary-box" style="background:#F0FDF4;border:1px solid #BBF7D0"><div class="num" style="color:#059669">'+ct.HIGH.toLocaleString()+'</div><div class="lbl">HIGH</div></div>'+
+    '<div class="summary-box" style="background:#EFF6FF;border:1px solid #BFDBFE"><div class="num" style="color:#2563EB">'+ct.MEDIUM.toLocaleString()+'</div><div class="lbl">MEDIUM</div></div>'+
+    '<div class="summary-box" style="background:#F8FAFC;border:1px solid #E2E8F0"><div class="num" style="color:#64748B">'+ct.REVIEW.toLocaleString()+'</div><div class="lbl">REVIEW</div></div>';
+  var types={};csvDAll.forEach(function(r){if(r.type)types[r.type]=true});
+  var sel=document.getElementById('filter-type');
+  sel.innerHTML='<option value="all">All Types</option>';
+  Object.keys(types).sort().forEach(function(t){sel.innerHTML+='<option value="'+t+'">'+t+'</option>'});
+  renderTable();
+  document.getElementById('csv-results').classList.remove('hidden');
+  document.getElementById('csv-results').scrollIntoView({behavior:'smooth'});
+}
+
+function renderTable(){
+  var h='<table><thead><tr><th>#</th><th>Name</th><th>Score</th><th>Grade</th><th>Priority</th><th>Type</th><th>Fields</th><th>Revenue</th><th>Employee</th><th>Growth</th><th>Ownership</th><th>BizModel</th></tr></thead><tbody>';
+  var lim=Math.min(csvD.length,1000);
+  for(var j=0;j<lim;j++){var r=csvD[j];
+    var fv=function(v){return v===null?'<span style="color:#CBD5E1">—</span>':v.toFixed(0)};
+    h+='<tr><td>'+(j+1)+'</td>'+
+    '<td style="font-weight:600;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+r.name+'">'+r.name+'</td>'+
+    '<td style="font-weight:700">'+r.score.toFixed(1)+'</td>'+
+    '<td><span class="grade-badge grade-'+r.grade+'">'+r.grade+'</span></td>'+
+    '<td><span class="tier-badge tier-'+r.tier+'">'+r.tier+'</span></td>'+
+    '<td style="font-size:10px;color:#64748B">'+r.type+'</td>'+
+    '<td style="font-size:10px">'+r.fieldsUsed+'/6</td>'+
+    '<td>'+fv(r.features.RevenueScore)+'</td>'+
+    '<td>'+fv(r.features.EmployeeCountScore)+'</td>'+
+    '<td>'+fv(r.features.GrowthScore)+'</td>'+
+    '<td>'+fv(r.features.OwnershipScore)+'</td>'+
+    '<td>'+fv(r.features.BusinessModelScore)+'</td></tr>'}
+  h+='</tbody></table>';
+  if(csvD.length>1000)h+='<div style="padding:10px;text-align:center;color:#94A3B8;font-size:11px">Showing 1,000 of '+csvD.length.toLocaleString()+'. Download for full.</div>';
+  document.getElementById('results-table').innerHTML=h;
+}
+
+function downloadResults(){
+  var csv='Name,Score,Grade,Priority,Type,Region,FieldsUsed,RevenueScore,EmployeeCountScore,GrowthScore,FundingStrength,OwnershipScore,BusinessModelScore\n';
+  csvDAll.forEach(function(r){
+    var fv=function(v){return v===null?'':v.toFixed(0)};
+    csv+='"'+(r.name||'').replace(/"/g,'""')+'",'+r.score.toFixed(2)+','+r.grade+','+r.tier+',"'+(r.type||'')+'","'+(r.region||'')+'",'+r.fieldsUsed+','
+    +fv(r.features.RevenueScore)+','+fv(r.features.EmployeeCountScore)+','
+    +fv(r.features.GrowthScore)+','+fv(r.features.FundingStrength)+','
+    +fv(r.features.OwnershipScore)+','+fv(r.features.BusinessModelScore)+'\n'});
+  var blob=new Blob([csv],{type:'text/csv'});var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='scored_accounts_phase2.csv';a.click();
+}
+</script>
+</body>
+</html>
